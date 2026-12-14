@@ -1,8 +1,4 @@
-"""Fail-closed configuration checks for scheduled creator workflows.
-
-This module intentionally does not invent provider endpoints, credentials,
-campaign terms, or successful publishing results.
-"""
+"""Fail-closed configuration checks for creator workflows."""
 from __future__ import annotations
 
 import os
@@ -29,9 +25,8 @@ def checks_for(mode: str) -> list[Check]:
             "YOUTUBE_CLIENT_ID",
             "YOUTUBE_CLIENT_SECRET",
             "YOUTUBE_REFRESH_TOKEN",
-            "META_ACCESS_TOKEN",
-            "META_INSTAGRAM_ACCOUNT_ID",
-            "META_FACEBOOK_PAGE_ID",
+            "INSTAGRAM_ACCESS_TOKEN",
+            "INSTAGRAM_ACCOUNT_ID",
             "NOTIFICATION_WEBHOOK_URL",
         ]
         return [
@@ -67,18 +62,14 @@ def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: python -m automation.preflight [ugc|campaign]")
         return 2
-
-    mode = sys.argv[1]
-    results = checks_for(mode)
-    print(f"Preflight: {mode}")
+    results = checks_for(sys.argv[1])
+    print(f"Preflight: {sys.argv[1]}")
     for item in results:
         print(f"- [{'OK' if item.configured else 'BLOCKED'}] {item.name}: {item.detail}")
-
     blocked = [item for item in results if not item.configured]
     if blocked:
         print(f"\nSTOPPED: {len(blocked)} requirement(s) are not ready. Nothing was generated or published.")
         return 1
-
     print("\nConfiguration preflight passed. Provider-specific generation and publishing adapters are not implemented yet.")
     return 0
 
