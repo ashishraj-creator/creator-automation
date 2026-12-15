@@ -1,27 +1,13 @@
-import os
-import unittest
+import os, unittest
 from unittest.mock import patch
-
-from automation.preflight import checks_for
-
-
+from automation.preflight import check
 class PreflightTests(unittest.TestCase):
-    def test_ugc_blocks_when_secrets_missing(self):
-        with patch.dict(os.environ, {}, clear=True):
-            self.assertTrue(any(not item.configured for item in checks_for("ugc")))
-
-    def test_campaign_requires_verified_brief(self):
-        env = {
-            "VIDEO_PROVIDER_API_KEY": "test",
-            "VIDEO_PROVIDER_NAME": "test-provider",
-            "NOTIFICATION_WEBHOOK_URL": "https://example.invalid/hook",
-            "CONTENT_REWARDS_BRIEF_VERIFIED": "false",
-        }
-        with patch.dict(os.environ, env, clear=True):
-            results = checks_for("campaign")
-            verified = next(item for item in results if item.name == "CONTENT_REWARDS_BRIEF_VERIFIED")
-            self.assertFalse(verified.configured)
-
-
-if __name__ == "__main__":
-    unittest.main()
+ def test_missing_secrets(self):
+  with patch.dict(os.environ,{},clear=True):
+   r=check()
+  self.assertFalse(r["youtube"]["ready"]); self.assertIn("YOUTUBE_REFRESH_TOKEN",r["youtube"]["missing"])
+  self.assertNotIn("value",str(r))
+ def test_youtube_ready(self):
+  e={"YOUTUBE_CLIENT_ID":"a","YOUTUBE_CLIENT_SECRET":"b","YOUTUBE_REFRESH_TOKEN":"c"}
+  with patch.dict(os.environ,e,clear=True): self.assertTrue(check()["youtube"]["ready"])
+if __name__=="__main__": unittest.main()
