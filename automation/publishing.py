@@ -133,8 +133,8 @@ def publish_manifest(path: str) -> dict[str, str]:
     platforms = manifest.get("platforms", [])
     if not video_file or not Path(video_file).is_file():
         raise RuntimeError("Manifest video_file must point to an existing rendered video")
-    if not video_url.startswith("https://"):
-        raise RuntimeError("Manifest video_url must be a publicly accessible HTTPS URL for Instagram")
+    if "instagram" in platforms and not video_url.startswith("https://"):
+        raise RuntimeError("Manifest video_url must be a publicly accessible HTTPS URL when publishing to Instagram")
     if not title or not caption or not isinstance(platforms, list) or not platforms:
         raise RuntimeError("Manifest requires title, caption and a non-empty platforms list")
     unknown = set(platforms) - {"youtube", "instagram"}
@@ -146,7 +146,11 @@ def publish_manifest(path: str) -> dict[str, str]:
         links["youtube"] = publish_youtube(video_file, title, description)
     if "instagram" in platforms:
         links["instagram"] = publish_instagram_reel(video_url, caption)
-    notify("Publication complete:\n" + "\n".join(f"{k}: {v}" for k, v in links.items()))
+    message = "Publication complete:\n" + "\n".join(f"{k}: {v}" for k, v in links.items())
+    if os.environ.get("NOTIFICATION_WEBHOOK_URL", "").strip():
+        notify(message)
+    else:
+        print("Publication succeeded, but notification was skipped: NOTIFICATION_WEBHOOK_URL is not configured.")
     return links
 
 
