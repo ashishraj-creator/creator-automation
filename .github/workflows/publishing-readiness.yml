@@ -1,6 +1,11 @@
 name: Publishing readiness check
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'automation/preflight.py'
+      - '.github/workflows/publishing-readiness.yml'
+      - 'tests/test_preflight.py'
 permissions:
   contents: read
 jobs:
@@ -10,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
       - name: Check configured integrations without exposing secrets
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -19,4 +24,8 @@ jobs:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_ACCOUNT_ID: ${{ vars.INSTAGRAM_ACCOUNT_ID }}
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+          CONTENT_REWARDS_BRIEF_VERIFIED: ${{ vars.CONTENT_REWARDS_BRIEF_VERIFIED }}
+          CONTENT_REWARDS_BRIEF_FILE: ${{ vars.CONTENT_REWARDS_BRIEF_FILE }}
+          VIDEO_PROVIDER_API_KEY: ${{ secrets.VIDEO_PROVIDER_API_KEY }}
+          VIDEO_PROVIDER_NAME: ${{ vars.VIDEO_PROVIDER_NAME }}
         run: python -m automation.preflight
