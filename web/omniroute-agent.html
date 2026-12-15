@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14"><title>Content Rewards AI Agent</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--line:#263247;--muted:#9aabc3;--cyan:#54d6ff;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#17264a 0,transparent 38%),var(--bg);color:#edf4ff;font:15px/1.55 Inter,system-ui,Arial,sans-serif}
+header{padding:22px max(20px,calc((100vw - 1000px)/2));border-bottom:1px solid var(--line);font-weight:850;letter-spacing:.08em}
+header span{color:var(--cyan)}main{max-width:1000px;margin:30px auto;padding:0 18px}h1{font-size:clamp(28px,5vw,44px);line-height:1.1}
+.card{background:#111827;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.notice{border-left:3px solid var(--violet);padding:11px;background:#17182d;border-radius:5px;font-size:13px;color:#d4d9f0}
+label{display:block;margin:12px 0 6px;color:#bdcbe0;font-size:13px}input,textarea{width:100%;background:#080f1c;color:#eef6ff;border:1px solid #34445d;border-radius:9px;padding:12px;font:inherit}
+textarea{min-height:250px;resize:vertical}button{background:linear-gradient(100deg,#1b9bc5,#6855cb);color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:750;cursor:pointer;margin:10px 8px 0 0}
+button.secondary{background:#202d42;border:1px solid #3a4a64}button:disabled{opacity:.5}
+.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f1c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:80px}
+.muted,.small{color:var(--muted)}.small{font-size:12px}footer{max-width:1000px;margin:24px auto 40px;padding:0 18px;color:var(--muted);font-size:12px}
+</style></head><body>
+<header>CREATOR<span>/</span>AUTOMATION · LOCAL AI</header>
+<main>
+<h1>Campaign brief to content pack.</h1>
+<p class="muted">Generate campaign-specific hooks, scripts, captions, editing guidance and compliance checks.</p>
+<section class="card">
+<div class="notice"><strong>Privacy:</strong> This app runs locally. The default AI Horde provider is a shared volunteer inference network, so the sanitized brief is sent outside this device. Explicit creator-only codes and campaign URL query strings are removed first. Do not submit highly sensitive data.</div>
+<label for="url">Campaign URL (optional)</label><input id="url" type="url" placeholder="https://contentrewards.com/c/campaigns/...">
+<label for="brief">Complete campaign brief</label><textarea id="brief" maxlength="30000" placeholder="Paste campaign requirements: duration, format, approved clips, disclosure, audio and restrictions."></textarea>
+<button id="go">Generate content pack</button><span id="status" class="small">Ready</span>
+</section>
+<section class="card"><h2>AI content pack</h2><div id="summary" class="muted">No draft yet.</div><pre id="result" class="output">Your result will appear here.</pre>
+<button class="secondary" id="copy" disabled>Copy JSON</button><button class="secondary" id="save" disabled>Save JSON</button></section>
+</main>
+<footer>Nothing is submitted to Content Rewards or published to Instagram. All output is a draft and requires human review. Use only approved campaign assets.</footer>
+<script>
+const el=id=>document.getElementById(id);let last=null;
+el("go").onclick=async()=>{
+ const brief=el("brief").value.trim();if(!brief){el("status").textContent="Paste the campaign brief first.";return;}
+ el("go").disabled=true;el("copy").disabled=true;el("save").disabled=true;el("status").textContent="Generating; free community inference may take time.";
+ try{
+  const res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief:brief,campaign_url:el("url").value.trim()})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||"Generation failed.");
+  last=data;el("result").textContent=JSON.stringify(data,null,2);
+  el("summary").textContent=(data.content_pack.hook_options||[]).length+" hooks · "+(data.content_pack.hashtags||[]).length+" hashtags · "+data.private_codes_redacted+" private code(s) redacted · human review required";
+  el("status").textContent="Content pack ready. Review the entire brief before use.";el("copy").disabled=false;el("save").disabled=false;
+ }catch(e){el("result").textContent=e.message;el("status").textContent="Generation failed.";}
+ finally{el("go").disabled=false;}
+};
+el("copy").onclick=async()=>{if(last){await navigator.clipboard.writeText(JSON.stringify(last,null,2));el("status").textContent="Copied.";}}
+el("save").onclick=()=>{if(!last)return;const url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="content-rewards-ai-pack.json";a.click();URL.revokeObjectURL(url);}
+</script></body></html>

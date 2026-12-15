@@ -22,6 +22,17 @@ python -m unittest discover -s tests -v
 
 The generator outputs a 4-scene, 30-second vertical storyboard-style video and a script JSON. It is deterministic template-based copy, not a hosted AI model, voiceover, filmed UGC or campaign-approved ad.
 
+
+## OmniRoute AI content agent (local)
+
+A local AI content studio connected to an OmniRoute gateway. On Windows, install Node.js 24 LTS and Python 3.10 or newer, then run the PowerShell file start-content-agent.ps1 from this repository folder. It installs OmniRoute under the user's AppData directory, creates local secrets, binds the gateway and dashboard to loopback, connects the no-key AI Horde provider and opens http://127.0.0.1:8765.
+
+It generates campaign requirements, three hooks, a recommended hook, scene-by-scene script, caption, hashtags, editing plan and compliance checklist. Explicit creator-only codes and campaign URL query parameters are removed before the AI request. Campaign briefs and generated outputs are not sent to GitHub Actions.
+
+Privacy: the default AI Horde route uses volunteer-run shared inference. The sanitized brief is sent to that third-party network. Do not submit highly sensitive material. Free capacity and speed are not guaranteed. Generated content is a draft. Only use approved campaign assets and review every requirement. This does not submit clips or publish to Instagram.
+
+Run the integration tests with Python unittest discovery using the test_omniroute_agent.py pattern.
+
 ## Campaign intelligence
 The scheduled **Free campaign intelligence** workflow researches public RSS signals. Download the JSON artifact from its run. It cannot access Content Rewards private/login-protected campaigns or verify payouts.
 
