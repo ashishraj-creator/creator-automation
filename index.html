@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14"><title>Creator Automation</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--muted:#93a4bd;--cyan:#54d6ff;--violet:#a78bfa;--green:#72e0b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#17264a 0,transparent 40%),var(--bg);color:#edf4ff;font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{padding:26px max(22px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--cyan)}.status{font-size:12px;color:var(--green);border:1px solid #28664f;padding:5px 10px;border-radius:30px}
+main{max-width:1180px;margin:28px auto;padding:0 20px}.hero{margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:8px 0}.hero p,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:linear-gradient(145deg,#141e30,#0e1522);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px;color:#dceaff}
+label{display:block;color:#bdcbe0;font-size:13px;margin:12px 0 6px}input,textarea,select{width:100%;background:#080f1c;color:#eef6ff;border:1px solid #34445d;border-radius:9px;padding:11px;font:inherit}textarea{min-height:120px;resize:vertical}button,.linkbtn{background:linear-gradient(100deg,#1b9bc5,#6855cb);color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;margin:8px 6px 0 0}button.secondary{background:#202d42;border:1px solid #3a4a64}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.metric{font-size:28px;font-weight:800}.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;border:1px solid #3a4a64;border-radius:20px;padding:3px 9px;font-size:11px;color:#bcd2ef;margin:3px}.output{white-space:pre-wrap;background:#080f1c;border:1px solid #26364d;border-radius:10px;padding:13px;min-height:60px;color:#e5efff}.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #263247}.task:last-child{border:0}.task input{width:auto;margin-top:4px}.notice{border-left:3px solid var(--violet);padding:10px 12px;background:#17182d;border-radius:5px;color:#cbd5ed;font-size:13px}
+a{color:var(--cyan)}footer{max-width:1180px;margin:20px auto 40px;padding:0 20px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.span8,.span4,.span6{grid-column:span 12}header{padding:20px}}
+</style></head>
+<body>
+<header><div class="brand">CREATOR<span>/</span>AUTOMATION</div><div class="status">● FREE-FIRST WORKSPACE</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Your creator operations desk</div><h1>One workspace.<br>Less manual chaos.</h1><p>Campaign briefs, content drafts, publishing readiness and tracking for Instagram + YouTube.</p></section>
+<div class="grid">
+<section class="card span8"><h2>01 / Campaign brief reader</h2><p class="muted">Paste the campaign brief or upload a text file. This local tool helps organize requirements. It does not log in to Content Rewards.</p>
+<label for="brief">Campaign brief</label><textarea id="brief" placeholder="Paste the complete campaign requirements here..."></textarea>
+<div class="row"><input id="briefFile" type="file" accept=".txt,.md,.csv"><button id="analyze">Extract checklist</button></div>
+<div id="briefResult" class="output" style="margin-top:12px">Your extracted campaign checklist will appear here.</div></section>
+<section class="card span4"><h2>02 / Workflow status</h2><div class="metric" id="doneCount">0/5</div><div class="small">campaign preparation steps complete</div>
+<div class="task"><input type="checkbox" class="progress"><span>Brief verified</span></div><div class="task"><input type="checkbox" class="progress"><span>Approved assets checked</span></div><div class="task"><input type="checkbox" class="progress"><span>Disclosure and tags checked</span></div><div class="task"><input type="checkbox" class="progress"><span>Video preview reviewed</span></div><div class="task"><input type="checkbox" class="progress"><span>Platform and eligibility checked</span></div></section>
+<section class="card span6"><h2>03 / Content draft helper</h2><p class="muted">Creates editable starter copy from your topic. Review every claim and campaign rule before use.</p>
+<label for="topic">Product, brand or video topic</label><input id="topic" placeholder="e.g. A new productivity app for students">
+<label for="angle">Content angle</label><select id="angle"><option>Problem → solution</option><option>3 useful things</option><option>Honest first impression</option><option>Before and after</option><option>Quick explainer</option></select>
+<button id="draft">Create draft pack</button><div id="draftOut" class="output" style="margin-top:12px">Hooks, outline, caption and hashtags will appear here.</div><button class="secondary" id="copyDraft">Copy draft</button></section>
+<section class="card span6"><h2>04 / Publish & track</h2><div class="notice">Publishing is not connected yet. Never enter passwords or tokens here. Platform API approval and secure OAuth setup are required before auto-publishing can work.</div>
+<label for="platform">Platform</label><select id="platform"><option>Instagram</option><option>YouTube</option></select><label for="posturl">Published post URL</label><input id="posturl" placeholder="Paste the live post URL after publishing">
+<label for="campaignurl">Content Rewards campaign URL</label><input id="campaignurl" placeholder="Paste campaign link">
+<button id="savePost">Save tracking entry</button><div id="tracker" class="output" style="margin-top:12px">No posts tracked yet.</div></section>
+<section class="card span12"><h2>05 / Quick links</h2><div class="row"><a class="linkbtn" href="https://contentrewards.com/" target="_blank" rel="noreferrer">Content Rewards</a><a class="linkbtn" href="https://studio.youtube.com/" target="_blank" rel="noreferrer">YouTube Studio</a><a class="linkbtn" href="https://business.facebook.com/" target="_blank" rel="noreferrer">Meta Business Suite</a><a class="linkbtn" href="https://github.com/ashishraj-creator/creator-automation/actions" target="_blank" rel="noreferrer">GitHub Actions drafts</a></div></section>
+<section class="card span12"><h2>What is free and what still needs setup?</h2><div class="grid"><div class="span6"><h3>Available in this workspace</h3><p class="muted">Campaign text checklist, content starter templates, local progress tracking and quick links. Your entries stay in this browser using local storage.</p></div><div class="span6"><h3>Not yet an autonomous AI agent</h3><p class="muted">Live campaign discovery, an AI model, automatic video generation from approved footage, and direct social publishing need additional integrations. Free tiers have quotas and can change. This page does not pretend those features are active.</p></div></div></section>
+</div></main><footer>Creator Automation · Free-first prototype · Data is stored locally in this browser. Clearing browser data may erase it. Do not store passwords, access tokens or private credentials here.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const read=key=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};
+const write=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+$("briefFile").addEventListener("change",async e=>{const f=e.target.files[0];if(f)$("brief").value=await f.text()});
+$("analyze").addEventListener("click",()=>{const t=$("brief").value.trim();if(!t){$("briefResult").textContent="Paste or upload a campaign brief first.";return}
+const rules=[["Duration",/\b\d+\s*[-–to]+\s*\d*\s*(seconds?|secs?|minutes?|mins?)\b/i],["Format",/\b(9:16|16:9|1080\s*[x×]\s*1920|vertical|landscape)\b/i],["Disclosure",/(#ad|#sponsored|disclosure|paid partnership)/i],["Approved assets",/(approved footage|approved assets|provided clips|use only)/i],["Music",/(music|audio|soundtrack)/i],["Platform",/(instagram|youtube|tiktok)/i],["Submission",/(submit|submission|post link|within \d+)/i]];
+const lines=rules.map(([name,re])=>{const m=t.match(re);return (m?"✓ ":"⚠ ")+name+": "+(m?m[0]:"Not clearly found, verify manually")});
+$("briefResult").textContent="CAMPAIGN CHECKLIST\n"+lines.join("\n")+"\n\nIMPORTANT: This is a keyword scan, not legal or campaign approval. Read the full original brief.";
+});
+$("draft").addEventListener("click",()=>{const topic=$("topic").value.trim();if(!topic){$("draftOut").textContent="Enter a topic first.";return}
+const angle=$("angle").value;const out="HOOK OPTIONS\n1. Most people overlook this about "+topic+".\n2. Here are 3 things worth knowing about "+topic+".\n3. Before you try "+topic+", watch this.\n\nVIDEO OUTLINE\n• 0-3s: Deliver the hook.\n• 3-10s: Show the problem or context.\n• 10-22s: Explain the key point ("+angle+").\n• 22-30s: Give a clear takeaway and CTA.\n\nCAPTION\nA quick look at "+topic+". Check the details and decide whether it fits your needs.\n\nHASHTAGS\n#creator #reels #shorts #explainer #contentcreator\n\nReview all claims, add required campaign disclosure, and use only permitted assets.";
+$("draftOut").textContent=out;});
+$("copyDraft").addEventListener("click",async()=>{await navigator.clipboard.writeText($("draftOut").textContent);$("copyDraft").textContent="Copied";setTimeout(()=>$("copyDraft").textContent="Copy draft",1200)});
+function updateProgress(){const boxes=[...document.querySelectorAll(".progress")];const n=boxes.filter(x=>x.checked).length;$("doneCount").textContent=n+"/5";write("creatorChecks",boxes.map(x=>x.checked))}
+document.querySelectorAll(".progress").forEach((x,i)=>{x.checked=read("creatorChecks")[i]||false;x.addEventListener("change",updateProgress)});updateProgress();
+function renderTracker(){const rows=read("creatorPosts");$("tracker").textContent=rows.length?rows.map((p,i)=>(i+1)+". "+p.platform+" | "+p.url+"\nCampaign: "+p.campaign).join("\n\n"):"No posts tracked yet."}
+$("savePost").addEventListener("click",()=>{const url=$("posturl").value.trim();if(!url){$("tracker").textContent="Paste the published post URL first.";return}const rows=read("creatorPosts");rows.unshift({platform:$("platform").value,url,campaign:$("campaignurl").value.trim()||"Not added"});write("creatorPosts",rows);$("posturl").value="";renderTracker()});renderTracker();
+</script></body></html>
