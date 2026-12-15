@@ -1,30 +1,48 @@
 # Creator Automation
 
-A scheduled foundation for two workflows:
+A fail-closed foundation for creator workflows.
 
-1. **Daily UGC:** prepare original brand-focused UGC content for YouTube and Instagram.
-2. **Content Rewards:** every three days, review a verified live campaign brief, validate its rules, and prepare a compliant task. The user manually submits the published link to the campaign.
+## What is implemented
 
-## Current state
+- Scheduled daily and every-three-days readiness checks.
+- YouTube Data API upload adapter for an already-rendered MP4.
+- Instagram Graph API Reels publishing adapter for an already-hosted public HTTPS video.
+- Notification webhook after successful publishing.
+- A JSON manifest format and validation tests.
+- No Facebook integration.
 
-The repository contains scheduled preflight workflows. **It does not yet generate or publish videos.** Workflows stop when required provider credentials, platform permissions, campaign data, or approved assets are missing.
+## What is NOT implemented yet
 
-Facebook publishing is intentionally out of scope. The selected publishing platforms are YouTube and Instagram.
+- Automatic discovery/ranking of emerging brands.
+- Original UGC script generation and video rendering.
+- Automatic discovery/login/session access to Content Rewards campaigns.
+- Campaign rule/approved-asset extraction and campaign-specific video creation.
+- An end-to-end scheduled job that generates and publishes 10 finished videos per day.
 
-## Required integrations before publishing
+These are explicitly not claimed to work. Content Rewards campaign access must use an authorized supported integration or a verified brief supplied by the user. Never guess campaign requirements or use unapproved assets.
 
-- A video-generation/rendering provider and API credentials.
-- YouTube Data API OAuth credentials and channel authorization.
-- Instagram professional account authorization through Meta Graph API with publishing permissions.
-- A secure notification destination.
-- For Content Rewards, an authenticated supported way to read the live campaign brief. If no authorized API/browser integration is available, the verified brief must be supplied.
+## Publish an already-rendered video
 
-Store credentials in GitHub **Settings → Secrets and variables → Actions**. Never commit tokens or passwords.
+1. Make an MP4 available to the runner as a local file.
+2. For Instagram, also host the same MP4 at a publicly reachable HTTPS URL. Meta must be able to fetch it.
+3. Copy `examples/publish-manifest.example.json` to a private working path and fill in the video path, public URL, title, caption, description and platforms.
+4. Install dependencies with `pip install -r requirements.txt`.
+5. Configure environment variables:
+   - `YOUTUBE_CLIENT_ID`
+   - `YOUTUBE_CLIENT_SECRET`
+   - `YOUTUBE_REFRESH_TOKEN`
+   - `INSTAGRAM_ACCESS_TOKEN`
+   - `INSTAGRAM_ACCOUNT_ID`
+   - `NOTIFICATION_WEBHOOK_URL`
+   - Optional: `META_GRAPH_VERSION` (defaults to `v22.0`)
+   - Optional: `YOUTUBE_PRIVACY_STATUS` (defaults to `public`)
+6. Run `python -m automation.publishing path/to/manifest.json`.
 
-## Workflows
+YouTube OAuth must include the `youtube.upload` scope. Instagram requires a Professional account, a valid Meta access token with publishing permissions, and an Instagram account ID. Keep all credentials in GitHub Actions Secrets, never in the repository or manifest.
 
-- `.github/workflows/daily-ugc.yml`: daily preflight.
-- `.github/workflows/content-rewards.yml`: preflight every three days.
+## Content Rewards
+
+The every-three-days workflow is currently a readiness check only. It requires a verified campaign brief and does not browse Content Rewards or submit links. Review each campaign's current brief, approved footage, disclosure, platform, and eligibility before preparing a campaign video. The user submits the final published link manually.
 
 ## Local checks
 
@@ -33,5 +51,3 @@ python -m unittest discover -s tests -v
 python -m automation.preflight ugc
 python -m automation.preflight campaign
 ```
-
-These checks report readiness only. They do not claim to generate or publish content.
