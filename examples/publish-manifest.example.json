@@ -1,0 +1,8 @@
+{
+  "video_file": "rendered/video.mp4",
+  "video_url": "https://YOUR_PUBLIC_HOST/video.mp4",
+  "title": "Video title",
+  "description": "Video description and required disclosures.",
+  "caption": "Caption with any campaign-required disclosure and hashtags.",
+  "platforms": ["youtube", "instagram"]
+}
