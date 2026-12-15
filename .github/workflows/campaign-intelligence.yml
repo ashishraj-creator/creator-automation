@@ -1,0 +1,28 @@
+name: Free campaign intelligence
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Discover public brand and creator-marketing signals
+        run: python -m automation.campaign_intelligence discover --out artifacts/opportunity-leads.json
+      - name: Upload research leads
+        uses: actions/upload-artifact@v4
+        with:
+          name: campaign-opportunity-leads
+          path: artifacts/opportunity-leads.json
+          if-no-files-found: error
+          retention-days: 7
