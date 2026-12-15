@@ -152,6 +152,25 @@ class Handler(BaseHTTPRequestHandler):
         print("[local-agent] request")
 
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run the local Content Rewards AI agent.")
+    parser.add_argument("--brief-file", help="UTF-8 text file containing the campaign brief.")
+    parser.add_argument("--campaign-url", default="", help="Optional HTTPS campaign URL.")
+    parser.add_argument("--out", default="out/content-pack.json", help="Output JSON file path.")
+    args = parser.parse_args()
+
+    if args.brief_file:
+        brief_path = Path(args.brief_file)
+        result = generate(brief_path.read_text(encoding="utf-8"), args.campaign_url)
+        output_path = Path(args.out)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("Content pack saved to " + str(output_path))
+        print("Private creator codes redacted: " + str(result["private_codes_redacted"]))
+        print("Human review required. Nothing was published.")
+        return
+
     if not PAGE.is_file():
         raise FileNotFoundError("Missing web/omniroute-agent.html")
     print("Local Content Rewards AI agent: http://127.0.0.1:8765")

@@ -1,0 +1,108 @@
+name: Generate AI campaign content pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      campaign_brief:
+        description: Full campaign brief (do not include passwords or private credentials)
+        required: true
+        type: string
+      campaign_url:
+        description: Optional HTTPS campaign URL (share query parameters are stripped)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Start temporary OmniRoute and create the content pack
+        shell: bash
+        env:
+          CAMPAIGN_BRIEF: ${{ inputs.campaign_brief }}
+          CAMPAIGN_URL: ${{ inputs.campaign_url }}
+        run: |
+          set -euo pipefail
+          export DATA_DIR="$RUNNER_TEMP/omniroute-data"
+          export HOST="127.0.0.1"
+          export PORT="20128"
+          export API_PORT="20129"
+          export REQUIRE_API_KEY="false"
+          export OMNIROUTE_BASE_URL="http://127.0.0.1:20128"
+          export OMNIROUTE_MODEL="auto"
+          export OMNIROUTE_REQUEST_TIMEOUT="600"
+          export JWT_SECRET="$(openssl rand -hex 48)"
+          export API_KEY_SECRET="$(openssl rand -hex 32)"
+          export STORAGE_ENCRYPTION_KEY="$(openssl rand -hex 32)"
+          mkdir -p "$DATA_DIR" out
+
+          npm install --prefix "$DATA_DIR" --no-audit --no-fund "omniroute@3.8.56"
+          OMNI="$DATA_DIR/node_modules/.bin/omniroute"
+          test -x "$OMNI"
+
+          nohup "$OMNI" serve --headless --no-recovery --no-tray >"$RUNNER_TEMP/omniroute.log" 2>&1 &
+          SERVER_PID=$!
+          READY="false"
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:20128/healthz >/dev/null; then
+              READY="true"
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              cat "$RUNNER_TEMP/omniroute.log"
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "$READY" != "true" ]; then
+            cat "$RUNNER_TEMP/omniroute.log"
+            echo "OmniRoute did not become ready." >&2
+            exit 1
+          fi
+
+          "$OMNI" providers add aihorde --no-credential --yes --json
+          python -m pip install --disable-pip-version-check requests
+
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          brief = os.environ.get("CAMPAIGN_BRIEF", "")
+          if not brief.strip():
+              raise SystemExit("Campaign brief is required.")
+          if len(brief) > 30000:
+              raise SystemExit("Campaign brief is longer than 30,000 characters.")
+          Path(os.environ["RUNNER_TEMP"], "campaign-brief.txt").write_text(brief, encoding="utf-8")
+          PY
+
+          python -m automation.local_agent \
+            --brief-file "$RUNNER_TEMP/campaign-brief.txt" \
+            --campaign-url "$CAMPAIGN_URL" \
+            --out out/content-pack.json
+
+          kill "$SERVER_PID" 2>/dev/null || true
+          echo "AI draft generated. Human review is required; nothing was published."
+
+      - name: Upload generated content pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-rewards-ai-pack
+          path: out/content-pack.json
+          if-no-files-found: error
+          retention-days: 1

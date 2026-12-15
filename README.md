@@ -33,6 +33,13 @@ Privacy: the default AI Horde route uses volunteer-run shared inference. The san
 
 Run the integration tests with Python unittest discovery using the test_omniroute_agent.py pattern.
 
+
+### On-demand GitHub AI run
+
+The manual workflow `.github/workflows/omniroute-ai-pack.yml` can run OmniRoute on a temporary GitHub-hosted runner. Open the repository Actions tab, choose **Generate AI campaign content pack**, select **Run workflow**, and submit the campaign brief and optional campaign URL. The workflow installs OmniRoute, connects the no-key AI Horde route, generates `out/content-pack.json`, then uploads that JSON for one day. It does not store the raw brief as an artifact, publish any content, or keep a persistent server running.
+
+The workflow input is visible to repository maintainers and GitHub Actions processes. Do not paste passwords, API credentials, or highly sensitive information. The sanitized brief is still sent to the third-party AI Horde volunteer network. Availability and latency are not guaranteed.
+
 ## Campaign intelligence
 The scheduled **Free campaign intelligence** workflow researches public RSS signals. Download the JSON artifact from its run. It cannot access Content Rewards private/login-protected campaigns or verify payouts.
 
