@@ -1,1 +1,3 @@
-# Standard-library-only preflight scaffold. Add a provider SDK only after selecting and authorizing it.
+google-api-python-client>=2.150,<3
+google-auth>=2.35,<3
+requests>=2.32,<3
