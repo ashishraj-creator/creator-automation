@@ -1,0 +1,38 @@
+name: Free daily discovery drafts
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-daily-discovery
+  cancel-in-progress: false
+
+jobs:
+  create-drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install free system renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Discover stories and render up to 10 vertical drafts
+        run: python -m automation.free_factory --output out/daily --limit 10
+      - name: Save drafts for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-vertical-video-drafts
+          path: out/daily/
+          if-no-files-found: error
+          retention-days: 3
