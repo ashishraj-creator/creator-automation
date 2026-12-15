@@ -1,42 +1,42 @@
 # Creator Automation
 
-A free-first foundation for creator workflows.
+Free-first creator workflow tools.
 
 ## Implemented
+- GitHub Pages dashboard for campaign notes, draft templates, progress and post tracking.
+- Public RSS brand/creator-marketing research leads. Leads are not confirmed paid campaigns.
+- Campaign brief keyword/evidence extraction from supplied text.
+- Offline 30-second, 9:16 script-pack generator and multi-scene text-video renderer.
+- Daily text-card discovery video drafts.
+- YouTube and Instagram publishing adapters for already-rendered media.
+- Post-publication webhook notification when configured.
+- Secure publishing readiness check that reports missing secret names only, never secret values.
 
-- Live GitHub Pages dashboard for campaign notes, draft templates, progress and post tracking.
-- Scheduled public RSS research for brand launches and creator-marketing signals. The workflow creates a downloadable JSON artifact of ranked research leads.
-- Campaign brief keyword/evidence extraction into a structured checklist using the supplied text.
-- Daily text-card video draft factory using public news RSS, Pillow and FFmpeg.
-- YouTube Data API upload adapter and Instagram Graph API Reels publishing adapter for already-rendered videos, subject to valid credentials and platform permissions.
-- Readiness checks and automated unit tests.
-
-## Important boundaries
-
-Public news signals are research leads, **not confirmed paid Content Rewards campaigns**. The automation does not log in to Content Rewards, join campaigns, verify payout terms, or access private campaign briefs. Supply the full brief text for extraction and verify every rule against the live campaign page.
-
-The brief analyzer is keyword-based, not an AI model and not campaign approval. It marks missing evidence for manual review. The text-card video factory is not filmed or AI-avatar UGC.
-
-## Run campaign intelligence
+## Generate a draft
+Run **Free script and video drafts** from GitHub Actions. Enter a topic and optional verified summary, then download the **script-and-video-draft** artifact. Or run locally:
 
 ```bash
-python -m automation.campaign_intelligence discover --out artifacts/opportunity-leads.json
-python -m automation.campaign_intelligence analyze --brief campaign-brief.txt --out artifacts/brief-analysis.json
+python -m automation.content_factory --title "Your topic" --summary "Verified context" --out out/content-draft
 python -m unittest discover -s tests -v
 ```
 
-The scheduled GitHub Actions workflow runs public-source discovery daily. Open the repository Actions tab, select **Free campaign intelligence**, then download the **campaign-opportunity-leads** artifact.
+The generator outputs a 4-scene, 30-second vertical storyboard-style video and a script JSON. It is deterministic template-based copy, not a hosted AI model, voiceover, filmed UGC or campaign-approved ad.
 
-## Publishing prerequisites
+## Campaign intelligence
+The scheduled **Free campaign intelligence** workflow researches public RSS signals. Download the JSON artifact from its run. It cannot access Content Rewards private/login-protected campaigns or verify payouts.
 
-Publishing is only for a video that already exists. Configure credentials as GitHub Actions Secrets, never in the repository:
-- `YOUTUBE_CLIENT_ID`
-- `YOUTUBE_CLIENT_SECRET`
-- `YOUTUBE_REFRESH_TOKEN`
-- `INSTAGRAM_ACCESS_TOKEN`
-- `INSTAGRAM_ACCOUNT_ID`
-- `NOTIFICATION_WEBHOOK_URL`
+## Publishing and notifications
+Run **Publishing readiness check** to see which integrations are configured. Then use **Publish prepared video** with a valid manifest.
 
-Instagram publishing requires an eligible Professional account, linked Facebook Page, valid Meta permissions and public video hosting. YouTube requires OAuth with the upload scope. Platform quotas and GitHub Actions limits apply.
+Required GitHub Actions secrets / variables:
+- YouTube: secrets `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`
+- Instagram: secret `INSTAGRAM_ACCESS_TOKEN`, variable `INSTAGRAM_ACCOUNT_ID`
+- Notifications: secret `NOTIFICATION_WEBHOOK_URL`
+- Optional Meta API version: variable `META_GRAPH_VERSION`
 
-No credentials are currently assumed to be configured. No posts are published automatically by the campaign intelligence workflow.
+Instagram requires an eligible Professional account, linked Facebook Page, appropriate Meta permissions and a publicly accessible HTTPS video URL. YouTube requires OAuth upload scope. API quotas and GitHub Actions limits apply. No credentials are assumed configured, and live publishing has not been verified.
+
+## Content Rewards safety
+Only use approved campaign footage/assets, exact disclosures, and campaign-specific rules. Verify every claim and review each draft before posting. Do not upload a generic discovery video as a paid campaign submission unless the campaign explicitly allows it.
+
+Never paste tokens into chat or commit them to source control.
