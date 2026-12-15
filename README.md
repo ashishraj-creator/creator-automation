@@ -51,3 +51,15 @@ python -m unittest discover -s tests -v
 python -m automation.preflight ugc
 python -m automation.preflight campaign
 ```
+
+
+## Zero-cost daily draft factory
+
+The `Free daily discovery drafts` workflow runs once per day using GitHub Actions, public Google News RSS feeds, Pillow and FFmpeg. It discovers up to 10 current startup/brand/creator-economy stories and renders vertical 1080x1920 MP4 **text-card drafts** as a downloadable Actions artifact. It uses no paid video API and no paid stock assets.
+
+Important limits:
+- These are branded text-card explainers, not filmed or AI-avatar UGC.
+- RSS discovery can miss stories, repeat stories across days, or return incomplete headlines. Check each source before publishing.
+- The workflow creates drafts only. It does not auto-publish them, because Instagram needs a public video URL and valid Meta publishing credentials, and YouTube needs a valid OAuth refresh token.
+- GitHub Actions usage is subject to the account's included minutes and repository visibility/plan.
+- No Content Rewards campaign is auto-selected or submitted. Campaign terms and approved assets must be verified from the live campaign page before a campaign-specific edit.
