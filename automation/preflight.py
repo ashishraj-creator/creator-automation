@@ -28,6 +28,11 @@ GROUPS = {
     ],
 }
 
+# Convenience groups used by scheduled workflows.
+ALIASES = {
+    "ugc": ("youtube", "instagram", "video_generation"),
+}
+
 
 def check() -> dict:
     report = {}
@@ -44,11 +49,16 @@ def main() -> int:
     result = check()
     print(json.dumps(result, indent=2))
     requested = set(sys.argv[1:]) or set(GROUPS)
-    unknown = requested - set(GROUPS)
+    valid_groups = set(GROUPS) | set(ALIASES)
+    unknown = requested - valid_groups
     if unknown:
         print("Unknown readiness group(s): " + ", ".join(sorted(unknown)), file=sys.stderr)
         return 2
-    return 0 if all(result[group]["ready"] for group in requested) else 1
+
+    expanded = set()
+    for group in requested:
+        expanded.update(ALIASES.get(group, (group,)))
+    return 0 if all(result[group]["ready"] for group in expanded) else 1
 
 
 if __name__ == "__main__":
