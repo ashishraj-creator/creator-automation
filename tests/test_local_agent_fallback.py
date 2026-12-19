@@ -8,8 +8,8 @@ class LocalAgentFallbackTests(unittest.TestCase):
     @patch("automation.local_agent.requests.post", side_effect=RuntimeError("503 no workers"))
     def test_ai_outage_still_returns_review_pack(self, mocked_post):
         result = generate(
-            "Video length: 15-30 seconds\\nFormat: 9:16 vertical\\n"
-            "Add #ad in the caption.\\nUse only approved footage.\\n"
+            "Video length: 15-30 seconds\nFormat: 9:16 vertical\n"
+            "Add #ad in the caption.\nUse only approved footage.\n"
             "Publish on Instagram.",
             "https://contentrewards.com/c/campaigns/example"
         )
