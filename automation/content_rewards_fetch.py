@@ -21,18 +21,18 @@ class VisibleText(HTMLParser):
         if tag in self.BLOCKED:
             self.hidden += 1
         elif tag in {"p", "div", "section", "article", "h1", "h2", "h3", "li", "br"}:
-            self.parts.append("\\n")
+            self.parts.append("\n")
     def handle_endtag(self, tag):
         tag = tag.lower()
         if tag in self.BLOCKED and self.hidden:
             self.hidden -= 1
         elif tag in {"p", "div", "section", "article", "h1", "h2", "h3", "li"}:
-            self.parts.append("\\n")
+            self.parts.append("\n")
     def handle_data(self, data):
         if not self.hidden and data.strip():
             self.parts.append(data.strip())
     def text(self):
-        return re.sub(r"\\n[ \\t]*\\n+", "\\n", "\\n".join(self.parts)).strip()
+        return re.sub(r"\n[ \t]*\n+", "\n", "\n".join(self.parts)).strip()
 
 def fetch_campaign(url: str, timeout: int = 25) -> str:
     parsed = urlsplit((url or "").strip())
