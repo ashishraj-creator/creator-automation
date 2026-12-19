@@ -47,7 +47,7 @@ Get-Content $EnvFile | ForEach-Object {
 $Omni = Join-Path $Data "node_modules\.bin\omniroute.cmd"
 if (-not (Test-Path $Omni)) {
   Write-Host "Installing OmniRoute locally..."
-  & npm install --prefix $Data "omniroute@3.8.56"
+  & npm install --prefix $Data "omniroute@3.8.55"
   if ($LASTEXITCODE -ne 0) { throw "OmniRoute install failed." }
 }
 
