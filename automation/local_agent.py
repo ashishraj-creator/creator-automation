@@ -183,3 +183,26 @@ def generate(brief, campaign_url=""):
         print("[local-agent] AI generation unavailable; creating local review fallback: " + str(exc)[:300])
         return local_fallback_pack(clean, url, exc, redacted)
 
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Generate a review-only Content Rewards campaign pack.")
+    parser.add_argument("--brief-file", required=True)
+    parser.add_argument("--campaign-url", default="")
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    brief_path = Path(args.brief_file)
+    if not brief_path.is_file():
+        raise SystemExit("Campaign brief file does not exist: " + str(brief_path))
+    result = generate(brief_path.read_text(encoding="utf-8"), args.campaign_url)
+    output = Path(args.out)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print("Review pack written to " + str(output))
+    print("Generation mode: " + result.get("generation_mode", "unknown"))
+    print("Human review required: " + str(result.get("human_review_required", True)))
+
+
+if __name__ == "__main__":
+    main()
