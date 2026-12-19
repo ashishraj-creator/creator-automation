@@ -1,0 +1,40 @@
+name: One-time Content Rewards campaign run
+
+on:
+  push:
+    paths:
+      - ".github/workflows/one-time-content-rewards.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install fetch dependency
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Fetch campaign and generate review pack
+        env:
+          CAMPAIGN_URL: "https://contentrewards.com/c/campaigns/2b32d783-7b45-40ac-b7aa-127f000e09fa?src=share&sid=5eRJtoMXdR7W"
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          BRIEF_FILE="$RUNNER_TEMP/campaign-brief.txt"
+          python -m automation.content_rewards_fetch --url "$CAMPAIGN_URL" --out "$BRIEF_FILE"
+          python -m automation.local_agent --brief-file "$BRIEF_FILE" --campaign-url "$CAMPAIGN_URL" --out out/content-pack.json
+          echo "Review-only pack generated. Nothing was published."
+      - name: Upload generated content pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-rewards-review-pack
+          path: out/content-pack.json
+          if-no-files-found: error
+          retention-days: 7
