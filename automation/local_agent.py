@@ -59,6 +59,68 @@ def parse_pack(text):
         raise ValueError("AI response must be a JSON object.")
     return data
 
+def local_fallback_pack(brief, url, error, redacted):
+    """Build a clearly labelled review draft when every remote model is unavailable."""
+    analysis = analyze_brief(brief)
+    checks = analysis["checks"]
+    found = [item for item in checks if item["status"] == "found"]
+    missing = [item["requirement"] for item in checks
+               if item["status"] != "found"]
+    evidence = [line for item in found for line in item["evidence"]]
+    topic = evidence[0] if evidence else "the campaign brief"
+    requirements = {
+        item["requirement"]: {
+            "status": item["status"],
+            "evidence": item["evidence"]
+        } for item in checks
+    }
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "campaign_url": url,
+        "brief_analysis": analysis,
+        "content_pack": {
+            "campaign_requirements": requirements,
+            "hook_options": [
+                "Before you create, here are the campaign rules to know.",
+                "A quick breakdown of what this campaign is asking for.",
+                "Here is the key detail from this campaign brief."
+            ],
+            "recommended_hook": "A quick breakdown of what this campaign is asking for.",
+            "script": {
+                "status": "template_only_ai_unavailable",
+                "opening": "A quick breakdown of what this campaign is asking for.",
+                "body": "Show only the product, footage, or message explicitly approved in the campaign brief. Explain the relevant points using the campaign's exact wording.",
+                "ending": "Check the campaign brief for the required call to action before recording the final version.",
+                "voiceover_guidance": "Clear, natural voice. Moderate pace. Record after confirming the approved claims and assets."
+            },
+            "caption": "Draft for review only. Add the brand/product name and required campaign disclosure exactly as stated in the approved brief before posting.",
+            "hashtags": [],
+            "editing_plan": [
+                "Use the campaign's stated aspect ratio, duration, and resolution only after verifying them in the original brief.",
+                "Use only approved assets and footage.",
+                "Add all required disclosures and on-screen text exactly as specified.",
+                "Check music, dialogue, and platform restrictions before export."
+            ],
+            "compliance_checklist": [
+                "Read the full original campaign brief.",
+                "Verify every requirement against the evidence extracted above.",
+                "Confirm approved assets, claims, disclosure, audio rules, duration, and platform.",
+                "Human review required before any posting."
+            ],
+            "risk_flags": [
+                "AI model service was unavailable. This is a rule-extraction fallback, not an AI-written final script.",
+                "Do not publish this template without completing the missing campaign details."
+            ] + (["Requirements needing manual verification: " + ", ".join(missing)] if missing else [])
+        },
+        "private_codes_redacted": redacted,
+        "human_review_required": True,
+        "publication_authorized": False,
+        "generation_mode": "local_fallback",
+        "generation_error": str(error)[:500],
+        "privacy_notice": "No campaign content was published. This fallback was generated locally because the upstream model was unavailable."
+    }
+
+
 def generate(brief, campaign_url=""):
     brief = (brief or "").strip()
     if not brief:
@@ -73,108 +135,51 @@ def generate(brief, campaign_url=""):
     token = os.getenv("OMNIROUTE_API_KEY", "").strip()
     if token:
         headers["Authorization"] = "Bearer " + token
-    response = requests.post(endpoint, headers=headers, json={
-        "model": os.getenv("OMNIROUTE_MODEL", "auto"),
-        "temperature": 0.35,
-        "max_tokens": 3000,
-        "messages": [
-            {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": "Campaign URL (query removed): " + (url or "not supplied") +
-             "\n\nCampaign brief (private codes redacted):\n" + clean}
-        ]
-    }, timeout=int(os.getenv("OMNIROUTE_REQUEST_TIMEOUT", "600")))
-    if not response.ok:
-        try:
-            detail = str(response.json())[:600]
-        except ValueError:
-            detail = response.text[:600]
-        raise RuntimeError("OmniRoute HTTP " + str(response.status_code) + ": " + detail)
-    choices = response.json().get("choices") or []
-    if not choices:
-        raise RuntimeError("OmniRoute returned no model choices.")
-    content = choices[0].get("message", {}).get("content", "")
-    if isinstance(content, list):
-        content = "".join(str(x.get("text", "")) for x in content if isinstance(x, dict))
-    pack = parse_pack(content)
-    for key, default in (
-        ("campaign_requirements", {}), ("hook_options", []), ("script", {}),
-        ("caption", ""), ("hashtags", []), ("editing_plan", []),
-        ("compliance_checklist", []), ("risk_flags", [])
-    ):
-        pack.setdefault(key, default)
-    pack["review_required"] = True
-    pack["publication_authorized"] = False
-    return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "campaign_url": url,
-        "brief_analysis": analyze_brief(clean),
-        "content_pack": pack,
-        "private_codes_redacted": redacted,
-        "human_review_required": True,
-        "publication_authorized": False,
-        "privacy_notice": "The sanitized brief is sent to upstream AI. Default AI Horde is shared volunteer inference; do not send highly sensitive material.",
-        "provider": response.headers.get("x-omniroute-provider", "not reported")
-    }
+    try:
+        response = requests.post(endpoint, headers=headers, json={
+            "model": os.getenv("OMNIROUTE_MODEL", "auto"),
+            "temperature": 0.35,
+            "max_tokens": 3000,
+            "messages": [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": "Campaign URL (query removed): " + (url or "not supplied") +
+                 "\\n\\nCampaign brief (private codes redacted):\\n" + clean}
+            ]
+        }, timeout=int(os.getenv("OMNIROUTE_REQUEST_TIMEOUT", "600")))
+        if not response.ok:
+            try:
+                detail = str(response.json())[:600]
+            except ValueError:
+                detail = response.text[:600]
+            raise RuntimeError("OmniRoute HTTP " + str(response.status_code) + ": " + detail)
+        choices = response.json().get("choices") or []
+        if not choices:
+            raise RuntimeError("OmniRoute returned no model choices.")
+        content = choices[0].get("message", {}).get("content", "")
+        if isinstance(content, list):
+            content = "".join(str(x.get("text", "")) for x in content if isinstance(x, dict))
+        pack = parse_pack(content)
+        for key, default in (
+            ("campaign_requirements", {}), ("hook_options", []), ("script", {}),
+            ("caption", ""), ("hashtags", []), ("editing_plan", []),
+            ("compliance_checklist", []), ("risk_flags", [])
+        ):
+            pack.setdefault(key, default)
+        pack["review_required"] = True
+        pack["publication_authorized"] = False
+        return {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "campaign_url": url,
+            "brief_analysis": analyze_brief(clean),
+            "content_pack": pack,
+            "private_codes_redacted": redacted,
+            "human_review_required": True,
+            "publication_authorized": False,
+            "generation_mode": "ai",
+            "privacy_notice": "The sanitized brief is sent to upstream AI. Default AI Horde is shared volunteer inference; do not send highly sensitive material.",
+            "provider": response.headers.get("x-omniroute-provider", "not reported")
+        }
+    except Exception as exc:
+        print("[local-agent] AI generation unavailable; creating local review fallback: " + str(exc)[:300])
+        return local_fallback_pack(clean, url, exc, redacted)
 
-class Handler(BaseHTTPRequestHandler):
-    def send(self, status, body, kind):
-        self.send_response(status)
-        self.send_header("Content-Type", kind)
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.end_headers()
-        self.wfile.write(body)
-    def do_GET(self):
-        if self.path in ("/", "/index.html"):
-            self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
-        elif self.path == "/healthz":
-            self.send(200, b'{"status":"ok"}', "application/json")
-        else:
-            self.send(404, b"Not found", "text/plain")
-    def do_POST(self):
-        if self.path != "/api/generate":
-            self.send(404, b'{"error":"Not found"}', "application/json")
-            return
-        origin = self.headers.get("Origin")
-        if origin and origin not in ("http://127.0.0.1:8765", "http://localhost:8765"):
-            self.send(403, b'{"error":"Origin not allowed"}', "application/json")
-            return
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > 35000:
-                raise ValueError("Request is empty or too large.")
-            payload = json.loads(self.rfile.read(length))
-            result = generate(str(payload.get("brief", "")), str(payload.get("campaign_url", "")))
-            self.send(200, json.dumps(result, ensure_ascii=False).encode(), "application/json; charset=utf-8")
-        except Exception as exc:
-            self.send(502, json.dumps({"error": str(exc)[:800]}).encode(), "application/json; charset=utf-8")
-    def log_message(self, fmt, *args):
-        print("[local-agent] request")
-
-def main():
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Run the local Content Rewards AI agent.")
-    parser.add_argument("--brief-file", help="UTF-8 text file containing the campaign brief.")
-    parser.add_argument("--campaign-url", default="", help="Optional HTTPS campaign URL.")
-    parser.add_argument("--out", default="out/content-pack.json", help="Output JSON file path.")
-    args = parser.parse_args()
-
-    if args.brief_file:
-        brief_path = Path(args.brief_file)
-        result = generate(brief_path.read_text(encoding="utf-8"), args.campaign_url)
-        output_path = Path(args.out)
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-        print("Content pack saved to " + str(output_path))
-        print("Private creator codes redacted: " + str(result["private_codes_redacted"]))
-        print("Human review required. Nothing was published.")
-        return
-
-    if not PAGE.is_file():
-        raise FileNotFoundError("Missing web/omniroute-agent.html")
-    print("Local Content Rewards AI agent: http://127.0.0.1:8765")
-    ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
-
-if __name__ == "__main__":
-    main()
