@@ -143,7 +143,7 @@ def generate(brief, campaign_url=""):
             "messages": [
                 {"role": "system", "content": SYSTEM},
                 {"role": "user", "content": "Campaign URL (query removed): " + (url or "not supplied") +
-                 "\\n\\nCampaign brief (private codes redacted):\\n" + clean}
+                 "\n\nCampaign brief (private codes redacted):\n" + clean}
             ]
         }, timeout=int(os.getenv("OMNIROUTE_REQUEST_TIMEOUT", "600")))
         if not response.ok:
