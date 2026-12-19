@@ -1,8 +1,9 @@
 import os
+import sys
 import unittest
 from unittest.mock import patch
 
-from automation.preflight import check
+from automation.preflight import check, main
 
 
 class PreflightTests(unittest.TestCase):
@@ -38,6 +39,14 @@ class PreflightTests(unittest.TestCase):
         }
         with patch.dict(os.environ, values, clear=True):
             self.assertTrue(check()["video_generation"]["ready"])
+
+    def test_ugc_alias_is_recognized(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "argv", ["preflight", "ugc"]):
+            self.assertEqual(main(), 1)
+
+    def test_unknown_group_is_rejected(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "argv", ["preflight", "not-a-group"]):
+            self.assertEqual(main(), 2)
 
 
 if __name__ == "__main__":
