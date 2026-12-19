@@ -53,7 +53,7 @@ jobs:
           export STORAGE_ENCRYPTION_KEY="$(openssl rand -hex 32)"
           mkdir -p "$DATA_DIR" out
 
-          npm install --prefix "$DATA_DIR" --no-audit --no-fund "omniroute@3.8.56"
+          npm install --prefix "$DATA_DIR" --no-audit --no-fund "omniroute@3.8.55"
           OMNI="$DATA_DIR/node_modules/.bin/omniroute"
           test -x "$OMNI"
 
