@@ -3,7 +3,8 @@ name: One-time Content Rewards campaign run
 on:
   push:
     paths:
-      - ".github/workflows/one-time-content-rewards.yml"\n      - "automation/local_agent.py"
+      - ".github/workflows/one-time-content-rewards.yml"
+      - "automation/local_agent.py"
 
 permissions:
   contents: read
