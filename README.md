@@ -40,6 +40,15 @@ The manual workflow `.github/workflows/omniroute-ai-pack.yml` can run OmniRoute 
 
 The workflow input is visible to repository maintainers and GitHub Actions processes. Do not paste passwords, API credentials, or highly sensitive information. The sanitized brief is still sent to the third-party AI Horde volunteer network. Availability and latency are not guaranteed.
 
+
+## Content Rewards campaign pack (manual review, no publishing credentials)
+
+Open **Actions → Content Rewards campaign content pack → Run workflow**. Paste the full campaign brief into `campaign_brief` and the campaign's HTTPS URL into `campaign_url`. The workflow runs a temporary OmniRoute + AI Horde session and uploads a one-day `content-rewards-review-pack` artifact containing the extracted requirements, hook options, script, caption, hashtags, editing plan and compliance checklist.
+
+This workflow deliberately does **not** require Instagram/YouTube tokens, a video-provider API key, or notification webhooks. It does not publish anything. Review the generated pack against the original campaign page and use only campaign-approved footage/assets. AI Horde is volunteer-run shared inference, so availability and quality are not guaranteed; the sanitized brief is sent to that third-party network. Do not submit passwords, credentials or highly sensitive information.
+
+The old publishing-readiness workflow remains separate and is only relevant if API-based publishing is later enabled. A successful content-pack run does not mean a video file has been rendered, a post has been published, or earnings have been generated.
+
 ## Campaign intelligence
 The scheduled **Free campaign intelligence** workflow researches public RSS signals. Download the JSON artifact from its run. It cannot access Content Rewards private/login-protected campaigns or verify payouts.
 
