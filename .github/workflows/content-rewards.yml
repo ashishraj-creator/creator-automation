@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       campaign_brief:
-        description: Paste the complete approved campaign brief (no passwords or private credentials)
-        required: true
+        description: Optional manual brief. Leave blank to fetch the public brief from the campaign URL.
+        required: false
         type: string
       campaign_url:
-        description: Campaign URL (optional, HTTPS only)
-        required: false
+        description: Content Rewards campaign share URL (required for link-only mode)
+        required: true
         type: string
 
 permissions:
@@ -83,30 +83,21 @@ jobs:
           "$OMNI" providers add aihorde --no-credential --yes --json
           python -m pip install --disable-pip-version-check requests
 
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          from urllib.parse import urlsplit
-          brief = os.environ.get("CAMPAIGN_BRIEF", "")
-          if not brief.strip():
-              raise SystemExit("Paste the full approved campaign brief.")
-          if len(brief) > 30000:
-              raise SystemExit("Campaign brief is longer than 30,000 characters.")
-          url = os.environ.get("CAMPAIGN_URL", "").strip()
-          if url:
-              parsed = urlsplit(url)
-              if parsed.scheme != "https" or not parsed.netloc:
-                  raise SystemExit("Campaign URL must be a valid HTTPS URL.")
-              if parsed.hostname and parsed.hostname.lower() not in ("contentrewards.com", "www.contentrewards.com"):
-                  raise SystemExit("Only a Content Rewards campaign URL is accepted.")
-          Path(os.environ["RUNNER_TEMP"], "campaign-brief.txt").write_text(brief, encoding="utf-8")
-          PY
+          BRIEF_FILE="$RUNNER_TEMP/campaign-brief.txt"
+          if [ -n "$(printf '%s' "$CAMPAIGN_BRIEF" | tr -d '[:space:]')" ]; then
+            printf '%s' "$CAMPAIGN_BRIEF" > "$BRIEF_FILE"
+          else
+            if [ -z "$CAMPAIGN_URL" ]; then
+              echo "Provide a Content Rewards campaign URL." >&2
+              exit 1
+            fi
+            python -m automation.content_rewards_fetch --url "$CAMPAIGN_URL" --out "$BRIEF_FILE"
+          fi
 
           python -m automation.local_agent \
-            --brief-file "$RUNNER_TEMP/campaign-brief.txt" \
+            --brief-file "$BRIEF_FILE" \
             --campaign-url "$CAMPAIGN_URL" \
             --out out/content-pack.json
-
           echo "Review-only pack generated. Nothing was published."
 
       - name: Upload generated content pack
